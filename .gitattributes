@@ -1,0 +1,5 @@
+# Keep the vendored ffmpeg tree byte-identical to upstream (its configure/Makefiles need LF).
+third_party/ffmpeg/src/** -text
+
+*.sh text eol=lf
+*.ps1 text eol=crlf
