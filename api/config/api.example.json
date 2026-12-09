@@ -1,0 +1,22 @@
+{
+  "http": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "tls": { "cert": "", "key": "" },
+    "trustProxy": false
+  },
+  "allowedOrigins": ["http://localhost:5173"],
+  "dataDir": "../data",
+  "secretKey": "",
+  "session": { "ttlHours": 168, "idleHours": 24, "secureCookie": "auto" },
+  "nodeGateway": {
+    "listen": "127.0.0.1:50061",
+    "tls": { "enabled": false, "cert": "", "key": "", "clientCa": "" },
+    "nodes": {
+      "node-1": "change-me-node-token"
+    },
+    "heartbeatTtlMs": 10000
+  },
+  "defaults": { "userMaxStreams": 5 },
+  "webDist": "../../web/dist"
+}

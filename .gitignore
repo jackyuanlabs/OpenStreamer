@@ -1,0 +1,23 @@
+# Node
+node_modules/
+web/dist/
+
+# API Service runtime data and local config (contains node tokens)
+api/data/
+api/config/api.json
+
+# C++ build output and vcpkg packages
+cpp/build/
+cpp/vcpkg_installed/
+
+# ffmpeg build output (the vendored source in third_party/ffmpeg/src IS tracked)
+third_party/ffmpeg/build/
+third_party/ffmpeg/install/
+
+# Local manager config and worker logs
+manager.json
+logs/
+*.log
+
+.vs/
+.vscode/

@@ -1,0 +1,23 @@
+{
+  "name": "openstreamer",
+  "private": true,
+  "description": "OpenStreamer web services (API Service, web UI, shared schemas)",
+  "license": "GPL-3.0-or-later",
+  "workspaces": [
+    "shared",
+    "api",
+    "web"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm start -w api",
+    "test": "npm test -w api",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w api && npm run typecheck -w web",
+    "create-user": "npm run create-user -w api --"
+  }
+}

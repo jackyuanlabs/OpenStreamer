@@ -1,0 +1,17 @@
+{
+  "streamId": "standalone-test",
+  "name": "Big Buck Bunny over SRT (listener)",
+  "input": {
+    "kind": "KIND_FILE",
+    "path": "D:/Media/BigBunny_1280x720_5mb.mp4",
+    "realtime": true,
+    "loop": false
+  },
+  "output": {
+    "protocol": "PROTOCOL_SRT",
+    "url": "srt://127.0.0.1:9000",
+    "srt": {
+      "mode": "MODE_LISTENER"
+    }
+  }
+}

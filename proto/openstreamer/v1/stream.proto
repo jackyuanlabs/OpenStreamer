@@ -1,0 +1,86 @@
+// Shared stream definitions used by both the API<->Manager and Manager<->Worker protocols.
+syntax = "proto3";
+
+package openstreamer.v1;
+
+option csharp_namespace = "OpenStreamer.V1";
+
+// Lifecycle of one stream as seen by workers, managers and the API Service.
+enum StreamState {
+  STREAM_STATE_UNSPECIFIED = 0;
+  STREAM_STATE_STARTING = 1;      // process launched / opening input
+  STREAM_STATE_WAITING_PEER = 2;  // output opened, waiting for the SRT/RTMP peer
+  STREAM_STATE_STREAMING = 3;     // packets are flowing
+  STREAM_STATE_STOPPING = 4;      // stop requested, flushing
+  STREAM_STATE_STOPPED = 5;       // ended normally (stop request or end of input)
+  STREAM_STATE_FAILED = 6;        // gave up (config error or crash-loop guard)
+  STREAM_STATE_RESTARTING = 7;    // manager is about to relaunch a hung/crashed worker
+}
+
+enum LogLevel {
+  LOG_LEVEL_UNSPECIFIED = 0;
+  LOG_LEVEL_DEBUG = 1;
+  LOG_LEVEL_INFO = 2;
+  LOG_LEVEL_WARNING = 3;
+  LOG_LEVEL_ERROR = 4;
+}
+
+message StreamConfig {
+  string stream_id = 1;
+  string name = 2;
+  InputConfig input = 3;
+  OutputConfig output = 4;
+}
+
+message InputConfig {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_FILE = 1;
+    KIND_URL = 2;
+  }
+  Kind kind = 1;
+  // KIND_FILE, API -> Manager: path relative to the owner's media folder (media_scope).
+  // KIND_FILE, Manager -> Worker: absolute path, resolved and checked by the manager.
+  string path = 2;
+  // Folder of the owning user below the node's media root. Opaque to managers/workers.
+  string media_scope = 3;
+  // KIND_URL: rtmp://, srt://, udp:// ... (validated by the API Service).
+  string url = 4;
+  bool realtime = 5;  // pace reading at native frame rate (ffmpeg -re)
+  bool loop = 6;      // restart file input at EOF
+}
+
+message SrtOptions {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;  // libsrt default (caller)
+    MODE_CALLER = 1;
+    MODE_LISTENER = 2;
+    MODE_RENDEZVOUS = 3;
+  }
+  Mode mode = 1;
+  string passphrase = 2;  // empty = no encryption; otherwise 10..79 chars
+  uint32 pbkeylen = 3;    // 0 = default (16), or 16 / 24 / 32 bytes
+  string streamid = 4;    // up to 512 chars
+  uint32 latency_ms = 5;  // 0 = libsrt default
+}
+
+message OutputConfig {
+  enum Protocol {
+    PROTOCOL_UNSPECIFIED = 0;
+    PROTOCOL_SRT = 1;
+    PROTOCOL_RTMP = 2;
+  }
+  Protocol protocol = 1;
+  string url = 2;  // srt://host:port or rtmp(s)://host/app/key, without SRT query options
+  SrtOptions srt = 3;
+}
+
+message StreamStats {
+  uint64 packets_out = 1;
+  uint64 bytes_out = 2;
+  double bitrate_kbps = 3;   // output bitrate over the last report interval
+  double video_fps = 4;      // video packets per second over the last report interval
+  int64 media_time_ms = 5;   // position in the input timeline
+  int64 uptime_ms = 6;       // since the worker started streaming
+  uint32 reconnects = 7;     // SRT listener: number of times a new caller was accepted
+}

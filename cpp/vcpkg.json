@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "openstreamer",
+  "version-string": "0.1.0",
+  "description": "OpenStreamer worker and manager (C++)",
+  "dependencies": [
+    "libsrt",
+    "openssl",
+    "x264",
+    "grpc",
+    "protobuf",
+    "nlohmann-json",
+    "spdlog",
+    "gtest"
+  ]
+}

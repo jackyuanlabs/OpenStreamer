@@ -1,0 +1,91 @@
+// API Service <-> Manager protocol. The API Service hosts NodeControl; each Manager (one per
+// worker machine) dials out and keeps one bidirectional stream open, so worker machines need no
+// inbound ports. Authentication: metadata "authorization: Bearer <node token>" (+ mTLS when
+// configured).
+syntax = "proto3";
+
+package openstreamer.v1;
+
+import "openstreamer/v1/stream.proto";
+
+service NodeControl {
+  // Manager sends NodeRegister first; the API Service answers with NodeReconcile.
+  rpc Connect(stream NodeEvent) returns (stream NodeCommand);
+}
+
+message NodeEvent {
+  oneof event {
+    NodeRegister register = 1;
+    NodeHeartbeat heartbeat = 2;
+    NodeStreamStatus status = 3;
+    NodeStreamStats stats = 4;
+    NodeStreamLog log = 5;
+  }
+}
+
+message NodeRegister {
+  string node_id = 1;
+  string hostname = 2;
+  string version = 3;
+  uint32 cpu_cores = 4;
+  uint64 memory_total_bytes = 5;
+  uint32 max_streams = 6;
+  string media_root = 7;
+  uint32 listen_port_min = 8;  // ports the node allows for SRT/RTMP listeners
+  uint32 listen_port_max = 9;
+  // Streams this manager is currently running (actual state), for reconciliation.
+  repeated NodeStreamStatus running = 10;
+  // Random id chosen when the manager process starts. A reconnect from the same instance replaces
+  // its old connection; a different instance using an already-connected node id is rejected.
+  string instance_id = 11;
+}
+
+message NodeHeartbeat {
+  uint64 seq = 1;
+  double cpu_percent = 2;
+  uint64 memory_used_bytes = 3;
+  uint64 memory_total_bytes = 4;
+  uint32 stream_count = 5;
+}
+
+message NodeStreamStatus {
+  string stream_id = 1;
+  StreamState state = 2;
+  string message = 3;
+  uint32 restarts = 4;
+  uint32 pid = 5;
+}
+
+message NodeStreamStats {
+  string stream_id = 1;
+  StreamStats stats = 2;
+}
+
+message NodeStreamLog {
+  string stream_id = 1;
+  LogLevel level = 2;
+  string message = 3;
+  int64 unix_ms = 4;
+}
+
+message NodeCommand {
+  oneof command {
+    NodeStartStream start = 1;
+    NodeStopStream stop = 2;
+    NodeReconcile reconcile = 3;
+  }
+}
+
+message NodeStartStream {
+  StreamConfig config = 1;
+}
+
+message NodeStopStream {
+  string stream_id = 1;
+  string reason = 2;
+}
+
+// Complete desired set for this node: the manager starts what is missing and stops the rest.
+message NodeReconcile {
+  repeated StreamConfig desired = 1;
+}

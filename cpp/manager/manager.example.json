@@ -1,0 +1,44 @@
+{
+  // Copy to manager.json (next to OpenStreamerManager.exe, or pass --config).
+  // Relative paths are resolved against this file's folder.
+  "nodeId": "node-1",
+
+  "api": {
+    "address": "127.0.0.1:50061",
+    // Must match the token configured for this node id in the API Service (api/config).
+    "token": "change-me-node-token",
+    "tls": {
+      // Required when the API Service is not on this machine (mutual TLS).
+      "enabled": false,
+      "caCert": "certs/ca.pem",
+      "clientCert": "certs/node-1.pem",
+      "clientKey": "certs/node-1-key.pem",
+      "serverNameOverride": ""
+    }
+  },
+
+  // Each user's files live in <mediaRoot>/<user media folder>/.
+  "mediaRoot": "D:/Media",
+  "maxStreams": 16,
+  // Ports the API Service may assign to SRT/RTMP listeners on this machine.
+  "listenPorts": { "min": 9000, "max": 9099 },
+
+  // Workers connect here; port 0 = pick a free port. Loopback only.
+  "workerListen": "127.0.0.1:0",
+  "logDir": "logs",
+  "workerLogLevel": "info",
+
+  "watchdog": {
+    "heartbeatIntervalMs": 1000,
+    "heartbeatTtlMs": 5000,
+    "registrationTimeoutMs": 10000,
+    "stallTimeoutMs": 10000,
+    "stopTimeoutMs": 5000
+  },
+  "restart": {
+    "initialBackoffMs": 1000,
+    "maxBackoffMs": 30000,
+    "maxRestarts": 5,
+    "windowMs": 120000
+  }
+}

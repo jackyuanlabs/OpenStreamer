@@ -1,0 +1,71 @@
+// Manager <-> Worker control protocol. The manager hosts WorkerControl on 127.0.0.1; every
+// worker process (OpenStreamer.exe) dials in and keeps one bidirectional stream open.
+syntax = "proto3";
+
+package openstreamer.v1;
+
+import "openstreamer/v1/stream.proto";
+
+service WorkerControl {
+  // Worker sends Hello first; the manager answers with StartStream once the token checks out.
+  rpc Connect(stream WorkerEvent) returns (stream ManagerCommand);
+}
+
+message WorkerEvent {
+  oneof event {
+    WorkerHello hello = 1;
+    WorkerHeartbeat heartbeat = 2;
+    WorkerStateChange state = 3;
+    WorkerStats stats = 4;
+    WorkerLog log = 5;
+  }
+}
+
+message WorkerHello {
+  string worker_id = 1;  // from --worker-id
+  string token = 2;      // from env OPENSTREAMER_TOKEN, single use
+  uint32 pid = 3;
+  string version = 4;
+}
+
+message WorkerHeartbeat {
+  uint64 seq = 1;
+  int64 sent_unix_ms = 2;
+  StreamState state = 3;
+  // Updated by the pipeline thread on every packet written. Lets the manager detect a hung
+  // pipeline even while the heartbeat thread itself is still alive.
+  int64 last_progress_unix_ms = 4;
+  uint64 packets_out = 5;
+  uint64 bytes_out = 6;
+}
+
+message WorkerStateChange {
+  StreamState state = 1;
+  string message = 2;
+}
+
+message WorkerStats {
+  StreamStats stats = 1;
+}
+
+message WorkerLog {
+  LogLevel level = 1;
+  string message = 2;
+  int64 unix_ms = 3;
+}
+
+message ManagerCommand {
+  oneof command {
+    WorkerStart start = 1;
+    WorkerStop stop = 2;
+  }
+}
+
+message WorkerStart {
+  StreamConfig config = 1;
+  uint32 heartbeat_interval_ms = 2;
+}
+
+message WorkerStop {
+  string reason = 1;
+}
