@@ -5,12 +5,7 @@ ingests it, (re)encodes it and sends it out as SRT or RTMP. Streams are configur
 started/stopped from a web UI; each running stream is its own `OpenStreamer.exe` process built
 on the ffmpeg libraries.
 
-**Phase 1 (this version):** media file input, stream copy (no re-encode), SRT/RTMP output; the
-equivalent of
-
-```
-ffmpeg -re -i BigBunny_1280x720_5mb.mp4 -c copy -f mpegts "srt://127.0.0.1:9000?mode=listener"
-```
+**Phase 1 (this version):** media file input, stream copy (no re-encode), SRT/RTMP output.
 
 ## Architecture
 
@@ -104,6 +99,10 @@ npm test               # API tests (tenancy, node protocol, validation)
 
 Binaries end up in `cpp/build/windows-msvc/bin/Release/` (`OpenStreamer.exe`,
 `OpenStreamerManager.exe` and the ffmpeg DLLs).
+
+## Building on Linux
+
+Coming soon...
 
 ## Running locally
 
