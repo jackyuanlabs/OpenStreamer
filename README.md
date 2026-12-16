@@ -7,6 +7,8 @@ on the ffmpeg libraries.
 
 **Phase 1 (this version):** media file input, stream copy (no re-encode), SRT/RTMP output.
 
+![OpenStreamer Streams page](Streams.png)
+
 ## Architecture
 
 ```
