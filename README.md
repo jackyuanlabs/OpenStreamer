@@ -7,6 +7,11 @@ on the ffmpeg libraries.
 
 **Phase 1 (this version):** media file input, stream copy (no re-encode), SRT/RTMP output.
 
+## Screenshots
+
+**My streams:** each stream's state, input and output, with live bitrate, frame rate, uptime
+and media time for running streams, and Start/Stop, Logs and Edit controls.
+
 ![OpenStreamer Streams page](Streams.png)
 
 ## Architecture
